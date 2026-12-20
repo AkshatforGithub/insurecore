@@ -29,6 +29,15 @@ export async function canActFor(user: User, holderId: string, db?: Db) {
   return !!(await q1("SELECT 1 FROM users WHERE id = $1 AND agent_id = $2", [holderId, user.id], db));
 }
 
+/** Prices without saving, for the live breakdown in the quote builder. */
+export async function previewQuote(raw: unknown) {
+  const b = createSchema.parse(raw);
+  const rule = await activeRule(b.product_code);
+  if (!rule) throw notFound("Product");
+  const p = priceQuote(rule.factors, { sum_insured: b.sum_insured, age: b.age, region: b.region, prior_claims: b.prior_claims, addons: [...new Set(b.addons)].sort() });
+  return { ...p, rule_id: rule.id, rule_version: rule.version, status: p.referralReasons.length ? "referred" : "quoted" };
+}
+
 export async function createQuote(user: User, raw: unknown, opts: { renewalOf?: string; validUntil?: string; db?: Db } = {}) {
   const b = createSchema.parse(raw);
   const holderId = user.role === "policyholder" ? user.id : b.holder_id;

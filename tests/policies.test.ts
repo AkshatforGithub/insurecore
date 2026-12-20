@@ -12,8 +12,8 @@ import * as renew from "@/app/api/policies/[id]/renew/route";
 import * as policy from "@/app/api/policies/[id]/route";
 
 const motor = { product_code: "motor", sum_insured: "20000", age: 40, region: "suburban", prior_claims: 0, addons: ["glass"] };
-const post = async (mod: { POST: Function }, path: string, user: string | undefined, b: unknown, params?: Record<string, string>) => {
-  const res: Response = await mod.POST(req("POST", path, user, b), ctx(params ?? {}));
+const post = async (mod: { POST: (r: Request, c: never) => Promise<Response> }, path: string, user: string | undefined, b: unknown, params?: Record<string, string>) => {
+  const res: Response = await mod.POST(req("POST", path, user, b), ctx(params ?? {}) as never);
   return { status: res.status, json: await res.json() };
 };
 

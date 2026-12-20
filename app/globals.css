@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Case File: a claims desk. Slate-green desk, manila folders, typed index cards, rubber stamps. */
+@theme {
+  --color-desk: #4e6458;
+  --color-desk-deep: #3c4f45;
+  --color-manila: #ebd9a8;
+  --color-manila-edge: #d2bb7f;
+  --color-card: #fbf8f0;
+  --color-ink: #1f2a33;
+  --color-faded: #5d6670;
+  --color-rule: #b9c8d8;
+  --color-margin: #c9505a;
+  --color-approve: #2f7a4d;
+  --color-reject: #8e2a2a;
+  --color-refer: #2b4f8c;
+  --color-pending: #8a6514;
+  --font-sans: var(--font-work), system-ui, sans-serif;
+  --font-serif: var(--font-serif4), Georgia, serif;
+  --font-type: var(--font-courier), "Courier New", monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html, body { background: var(--color-desk); color: var(--color-ink); }
+body { font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--color-refer); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Index card: faint blue lines with a red margin rule at the top. */
+@utility index-card {
+  background-color: var(--color-card);
+  background-image: linear-gradient(to bottom, transparent 2.1rem, var(--color-margin) 2.1rem, var(--color-margin) calc(2.1rem + 1.5px), transparent calc(2.1rem + 1.5px)),
+    repeating-linear-gradient(to bottom, transparent 0 1.55rem, color-mix(in srgb, var(--color-rule) 55%, transparent) 1.55rem calc(1.55rem + 1px));
+  background-position: 0 0, 0 2.25rem;
+  background-repeat: no-repeat, repeat;
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(31, 42, 51, 0.12), 0 6px 14px -8px rgba(31, 42, 51, 0.45);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* A plain sheet (forms, tables) without the ruled lines. */
+@utility sheet {
+  background: var(--color-card);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(31, 42, 51, 0.12), 0 6px 14px -8px rgba(31, 42, 51, 0.45);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility typed {
+  font-family: var(--font-type);
+  letter-spacing: 0.01em;
 }
+
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.5rem; padding: 0.45rem 1rem; border-radius: 3px;
+  font-weight: 600; font-size: 0.9rem;
+  background: var(--color-ink); color: var(--color-card); border: 1.5px solid var(--color-ink); cursor: pointer;
+  &:hover { background: var(--color-desk-deep); border-color: var(--color-desk-deep); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+@utility btn-quiet {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.5rem; padding: 0.45rem 1rem; border-radius: 3px;
+  font-weight: 600; font-size: 0.9rem;
+  background: transparent; color: var(--color-ink); border: 1.5px solid color-mix(in srgb, var(--color-ink) 45%, transparent); cursor: pointer;
+  &:hover { border-color: var(--color-ink); background: rgba(255, 255, 255, 0.4); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+@utility input {
+  width: 100%; min-height: 2.5rem; padding: 0.4rem 0.6rem; border-radius: 2px;
+  background: #fffef9; border: 1px solid color-mix(in srgb, var(--color-ink) 30%, transparent);
+  font-family: var(--font-type); font-size: 0.95rem; color: var(--color-ink);
+  &:focus { outline: 2px solid var(--color-refer); outline-offset: 0; border-color: var(--color-refer); }
+}
+@utility label {
+  display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-faded); margin-bottom: 0.2rem;
+}
+
+/* Rubber stamp: the one loud thing on the desk. */
+@utility stamp {
+  display: inline-block; transform: rotate(-4deg);
+  border: 2.5px solid currentColor; border-radius: 4px; padding: 0.05rem 0.45rem;
+  font-family: var(--font-type); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  mix-blend-mode: multiply; opacity: 0.88;
+  mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.75) 61%, #000 75%);
+}
+@keyframes thump { 0% { transform: rotate(-4deg) scale(1.6); opacity: 0; } 70% { transform: rotate(-4deg) scale(0.96); opacity: 0.9; } 100% { transform: rotate(-4deg) scale(1); } }
+@utility stamp-new { animation: thump 0.35s ease-out both; }

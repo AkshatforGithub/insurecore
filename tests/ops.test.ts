@@ -7,8 +7,8 @@ import * as audit from "@/app/api/audit/route";
 import * as notifications from "@/app/api/notifications/route";
 import * as health from "@/app/api/health/route";
 
-const get = async (mod: { GET: Function }, user?: string, path = "/x") => {
-  const res: Response = await mod.GET(req("GET", path, user), ctx({}));
+const get = async (mod: { GET: (r: Request, c: never) => Promise<Response> }, user?: string, path = "/x") => {
+  const res: Response = await mod.GET(req("GET", path, user), ctx({}) as never);
   return { status: res.status, json: await res.json() };
 };
 
@@ -57,12 +57,12 @@ describe("audit trail", () => {
     await expect(q("UPDATE audit_log SET action = 'edited'")).rejects.toThrow(/append-only/);
     await expect(q("DELETE FROM audit_log")).rejects.toThrow(/append-only/);
     await expect(q("TRUNCATE audit_log")).rejects.toThrow(/append-only/);
-    expect((await q1("SELECT count(*)::int AS n FROM audit_log"))!.n).toBe(5);
+    expect((await q1("SELECT count(*)::int AS n FROM audit_log"))!.n).toBe(35);
   });
 
   it("is paginated and filterable for admins only", async () => {
     const r = await get(audit, "u-admin", "/api/audit?entity=claim&limit=1");
-    expect(r.json.total).toBe(2);
+    expect(r.json.total).toBe(32);
     expect(r.json.data).toHaveLength(1);
     expect((await get(audit, "u-ravi")).status).toBe(403);
     expect((await get(audit, undefined)).status).toBe(401);

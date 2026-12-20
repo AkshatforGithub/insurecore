@@ -138,9 +138,18 @@ INSERT INTO notifications (user_id, channel, subject, body, created_at) VALUES
  ('u-ben','sms','Documents needed','CLM-2026-0009 needs: airline_report', now() - interval '8 days'),
  ('u-nadia','email','Claim CLM-2026-0008 received','We have your claim and assigned it to a claims officer.', now() - interval '20 days');
 
+-- History for the seeded claims, rebuilt from their own dates.
+INSERT INTO audit_log (entity, entity_id, action, actor, detail, at)
+SELECT 'claim', id, 'submitted', holder_id, jsonb_build_object('amount', amount_claimed, 'assigned_to', assigned_officer), created_at FROM claims
+UNION ALL SELECT 'claim', id, 'complete', holder_id, '{}', created_at + interval '1 day' FROM claims WHERE status <> 'incomplete'
+UNION ALL SELECT 'claim', id, 'assessed', assigned_officer, jsonb_build_object('payable', payable_amount), COALESCE(decided_at, now() - interval '4 days') - interval '1 day' FROM claims WHERE assessed_amount IS NOT NULL
+UNION ALL SELECT 'claim', id, status, decided_by, '{}', decided_at FROM claims WHERE decided_at IS NOT NULL AND status IN ('approved','rejected')
+UNION ALL SELECT 'claim', id, 'approved', decided_by, '{}', decided_at FROM claims WHERE status = 'settled'
+UNION ALL SELECT 'claim', c.id, 'settled', s.created_by, jsonb_build_object('settlement', s.id), s.paid_at FROM claims c JOIN settlements s ON s.claim_id = c.id WHERE s.status = 'succeeded'
+ORDER BY 6;
+
 INSERT INTO audit_log (entity, entity_id, action, actor, detail, at) VALUES
  ('rating_rule','rr-motor-2','proposed','u-admin','{"version": 2}', now() - interval '1 day'),
  ('quote','QTE-1005','referred','u-tomas','{"risk_score": 60}', now() - interval '1 day'),
- ('claim','CLM-2026-0005','rejected','u-ravi','{}', now() - interval '5 days'),
  ('claim','CLM-2026-0007','first_approval','u-ravi','{"payable": "39000.00"}', now() - interval '3 days'),
  ('settlement','STL-00004','payout_failed','u-grace','{"error": "Payout provider timed out"}', now() - interval '10 days');

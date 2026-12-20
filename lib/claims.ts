@@ -13,6 +13,7 @@ export const MAX_DOC_BYTES = 2 * 1024 * 1024;
 export const ALLOWED_MIME = ["application/pdf", "image/png", "image/jpeg", "text/plain"];
 const OPEN = ["incomplete", "under_review", "awaiting_cosign", "appealed"];
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Claim = Record<string, any>;
 
 /** Least-loaded claims officer, optionally skipping one (an appeal goes to someone new). */
@@ -146,7 +147,25 @@ export async function getClaim(user: User, id: string) {
     missingDocs(pool, c),
     alreadyPaid(c),
   ]);
-  return { ...c, policy, coverage, documents: docs, settlement, timeline, missing_docs: missing, paid_on_coverage: paid, holder: personView(user, holder as { id: string }) };
+  // Older records filed before checks were stored get the same rules re-run against their filing date.
+  let eligibility = c.eligibility;
+  if (!eligibility?.checks?.length) {
+    const [pol, cov, ex, prod] = await Promise.all([
+      q1("SELECT effective_date, expiry_date, status, product_code FROM policies WHERE id = $1", [c.policy_id]),
+      q1<{ code: string; waiting_days: number }>("SELECT cv.code, cv.waiting_days FROM coverages cv JOIN policies p ON p.product_code = cv.product_code WHERE p.id = $1 AND cv.code = $2", [c.policy_id, c.coverage_code]),
+      q<{ cause: string; description: string }>("SELECT e.cause, e.description FROM exclusions e JOIN policies p ON p.product_code = e.product_code WHERE p.id = $1", [c.policy_id]),
+      q1("SELECT pr.report_window_days FROM products pr JOIN policies p ON p.product_code = pr.code WHERE p.id = $1", [c.policy_id]),
+    ]);
+    eligibility = {
+      ...checkEligibility({
+        policy: { effective_date: pol!.effective_date, expiry_date: pol!.expiry_date, status: pol!.status }, coverage: cov, excludedCauses: ex,
+        claim: { loss_date: c.loss_date, cause: c.cause, amount_claimed: c.amount_claimed, reported_on: new Date(c.created_at).toISOString().slice(0, 10) },
+        reportWindowDays: prod!.report_window_days,
+      }),
+      rechecked: true,
+    };
+  }
+  return { ...c, eligibility, policy, coverage, documents: docs, settlement, timeline, missing_docs: missing, paid_on_coverage: paid, holder: personView(user, holder as { id: string }) };
 }
 
 // ---------- evidence ----------

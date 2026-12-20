@@ -41,7 +41,7 @@ export function ClaimCard({ c, note }: { c: ClaimRow; note?: string }) {
 }
 
 /** A quote the holder can accept and pay for in the sandbox. One idempotency key per quote keeps retries safe. */
-export function QuoteCard({ q, canAccept, onDone }: { q: Quote; canAccept?: boolean; onDone?: () => void }) {
+export function QuoteCard({ q, canAccept, onDone }: { q: Quote; canAccept?: boolean; onDone?: (policyId: string) => void }) {
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState<"ok" | "fail" | "timeout">("ok");
   const [key] = useState(() => newKey("pay"));
@@ -78,7 +78,7 @@ export function QuoteCard({ q, canAccept, onDone }: { q: Quote; canAccept?: bool
           </label>
           <button className="btn" disabled={act.busy} onClick={async () => {
             const r = await act.run(() => post<{ policy: { id: string } }>(`/api/quotes/${q.id}/accept`, { simulate: card }, { "idempotency-key": key }));
-            if (r) { setIssued(r.policy.id); onDone?.(); }
+            if (r) { setIssued(r.policy.id); onDone?.(r.policy.id); }
           }}>{act.busy ? "Charging…" : `Accept and pay ${money(q.total_premium)}`}</button>
           <ErrorNote>{act.error}</ErrorNote>
         </div>

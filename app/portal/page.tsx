@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { get } from "@/lib/api";
 import type { ClaimRow, Page, Policy, Quote } from "@/lib/client-types";
@@ -16,16 +17,22 @@ function PortalBody() {
     return { policies, quotes: quotes.filter((q) => ["quoted", "referred"].includes(q.status)), claims: claims.data };
   }, []);
   const [building, setBuilding] = useState(false);
+  const [issued, setIssued] = useState<string | null>(null);
   if (data.loading && !data.data) return <Loading />;
   if (data.error) return <ErrorNote>{data.error}</ErrorNote>;
   const d = data.data!;
   return (
     <>
       <PageHead title="My cover">Your policies, open quotes and claims. Open a card to see the full file.</PageHead>
+      {issued && (
+        <p role="status" className="sheet mt-4 px-4 py-3 border-l-4 border-approve text-sm">
+          Payment received. Policy <Link className="typed underline font-bold" href={`/policies/${issued}`}>{issued}</Link> is issued and listed below.
+        </p>
+      )}
       {d.quotes.length > 0 && (
         <>
           <SectionHead aside="Accept a quote to pay and start cover">Quotes for you</SectionHead>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{d.quotes.map((q) => <QuoteCard key={q.id} q={q} canAccept onDone={data.reload} />)}</div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{d.quotes.map((q) => <QuoteCard key={q.id} q={q} canAccept onDone={(id) => { setIssued(id); data.reload(); }} />)}</div>
         </>
       )}
       <SectionHead>Policies</SectionHead>

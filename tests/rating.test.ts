@@ -101,3 +101,15 @@ describe("payable", () => {
     expect(payable("100", "2000", "0", "2500")).toBe("0.00");
   });
 });
+
+describe("benchmark", () => {
+  it("prices 10,000 quotes quickly and deterministically", () => {
+    const t = performance.now();
+    let last = "";
+    for (let i = 0; i < 10000; i++) last = priceQuote(motor, { ...base, sum_insured: String(5000 + (i % 70000)), prior_claims: i % 3 }).total;
+    const ms = performance.now() - t;
+    console.log(`priced 10000 quotes in ${ms.toFixed(0)} ms`);
+    expect(ms).toBeLessThan(3000);
+    expect(priceQuote(motor, { ...base, sum_insured: String(5000 + (9999 % 70000)), prior_claims: 9999 % 3 }).total).toBe(last);
+  });
+});

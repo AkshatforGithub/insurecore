@@ -88,7 +88,7 @@ describe("evidence", () => {
 
 describe("claim visibility", () => {
   it("scopes lists and detail by role", async () => {
-    const list = async (u: string) => (await (await claims.GET(req("GET", "/api/claims", u))).json()) as { data: { id: string }[]; total: number };
+    const list = async (u: string) => (await (await claims.GET(req("GET", "/api/claims", u), ctx({}))).json()) as { data: { id: string }[]; total: number };
     expect((await list("u-ben")).data.every((c) => c.id !== newId)).toBe(true);
     expect((await list("u-nadia")).data.some((c) => c.id === newId)).toBe(true);
     expect((await list("u-grace")).data.every((c) => ["approved", "settled"].includes((c as never as { status: string }).status))).toBe(true);

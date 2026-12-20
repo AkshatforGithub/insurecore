@@ -1,5 +1,7 @@
 # InsureCore
 
+**Live:** https://insurecore-sage.vercel.app
+
 An insurance platform for policies, underwriting and claims, running on synthetic customers. Policyholders and agents get quotes and buy cover. Underwriters review referred quotes and approve rate changes. Claimants file claims and upload evidence. Claims officers assess and decide claims. Finance releases payouts. Administrators see reports, the audit trail and the incident checks.
 
 Built with Next.js (App Router, TypeScript, Tailwind) and PostgreSQL (Neon), using plain `pg`, `zod` for validation and `decimal.js` for money.
@@ -102,6 +104,8 @@ Other checks: `npx tsc --noEmit`, `npx eslint`, `npm run build`.
 
 - OpenAPI 3.1: `GET /api/openapi`
 - Postman collection: `docs/InsureCore.postman_collection.json` (regenerate with `npm run docs:api`)
+- Project write-up: `docs/InsureCore.pdf`
+- 30-second walkthrough: `docs/InsureCore-demo.mp4`
 
 | Method | Path | Who |
 |---|---|---|

@@ -86,7 +86,7 @@ function MonthlyChart({ rows }: { rows: Analytics["monthly"] }) {
   const products = Object.keys(SERIES);
   const val = (m: string, p: string) => rows.find((r) => r.month === m && r.product_code === p)?.claims ?? 0;
   const max = Math.max(1, ...months.map((m) => products.reduce((s, p) => s + val(m, p), 0)));
-  const label = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+  const label = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3);
   const H = 160;
   return (
     <div className="sheet p-4">
@@ -118,7 +118,7 @@ function MonthlyChart({ rows }: { rows: Analytics["monthly"] }) {
           })}
         </div>
       )}
-      {!asTable && <div className="grid grid-cols-12 gap-1.5 sm:gap-3 mt-1">{months.map((m) => <span key={m} className="text-center text-xs text-faded">{label(m)}</span>)}</div>}
+      {!asTable && <div className="grid grid-cols-12 gap-1.5 sm:gap-3 mt-1">{months.map((m) => <span key={m} className="text-center text-[10px] sm:text-xs text-faded">{label(m)}</span>)}</div>}
     </div>
   );
 }

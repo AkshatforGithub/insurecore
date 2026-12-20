@@ -12,3 +12,16 @@ export function req(method: string, path: string, user?: string, body?: unknown,
   return new Request(`http://test${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
 }
 export const ctx = <T extends Record<string, string>>(params: T) => ({ params: Promise.resolve(params) });
+
+export function upload(path: string, user: string, docType: string, content = "scan", type = "text/plain", name = "scan.txt") {
+  const fd = new FormData();
+  fd.set("doc_type", docType);
+  fd.set("file", new File([content], name, { type }));
+  return new Request(`http://test${path}`, { method: "POST", headers: { "x-demo-user": user }, body: fd });
+}
+
+type Mod = { POST: (r: Request, c: never) => Promise<Response> };
+export async function call(mod: Mod, user: string | undefined, b: unknown, params: Record<string, string> = {}, headers: Record<string, string> = {}) {
+  const res = await mod.POST(req("POST", "/x", user, b, headers), ctx(params) as never);
+  return { status: res.status, json: await res.json() };
+}

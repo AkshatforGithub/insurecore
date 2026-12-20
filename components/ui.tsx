@@ -168,7 +168,8 @@ export function SectionHead({ children, aside }: { children: ReactNode; aside?: 
 }
 
 const nf = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const money = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "—" : `$${nf.format(Number(v))}`);
+export const money = (v: string | number | null | undefined) =>
+  v === null || v === undefined || v === "" ? "—" : `${Number(v) < 0 ? "−" : ""}$${nf.format(Math.abs(Number(v)))}`;
 export const day = (d: string | null | undefined) =>
   d ? new Date(d.length === 10 ? `${d}T00:00:00Z` : d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "—";
 export const words = (s: string) => s.replace(/_/g, " ");

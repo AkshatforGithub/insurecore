@@ -1,4 +1,5 @@
 import { ZodError } from "zod";
+import { RatingError } from "./rating";
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) {
@@ -44,14 +45,20 @@ export function route<C = unknown>(fn: Handler<C>) {
 
 function toError(e: unknown): { status: number; body: { code: string; message: string; details?: unknown } } {
   if (e instanceof ApiError) return { status: e.status, body: { code: e.code, message: e.message, details: e.details } };
+  if (e instanceof RatingError) return { status: 400, body: { code: "invalid_input", message: e.message } };
   if (e instanceof ZodError)
     return { status: 400, body: { code: "invalid_input", message: "Invalid input", details: e.issues.map((i) => ({ path: i.path.join("."), message: i.message })) } };
   const pg = e as { code?: string; message?: string; constraint?: string };
   if (pg?.code === "23514" && pg.message?.startsWith("invalid status transition")) return { status: 409, body: { code: "invalid_transition", message: pg.message } };
-  if (pg?.code === "23514" && pg.constraint === "no_overbooking") return { status: 409, body: { code: "sold_out", message: "No rooms left for those dates" } };
+  if (pg?.code === "23514" && pg.constraint === "four_eyes") return { status: 409, body: { code: "four_eyes", message: "A rule change must be approved by someone other than its author" } };
+  if (pg?.code === "23514" && pg.constraint === "cosign_two_people") return { status: 409, body: { code: "cosign_required", message: "The co-signer must be a different officer" } };
   if (pg?.code === "23514") return { status: 400, body: { code: "constraint_violation", message: "Value breaks a data rule" } };
+  if (pg?.code === "23505" && pg.constraint === "no_duplicate_claim") return { status: 409, body: { code: "duplicate_claim", message: "A claim for this coverage and loss date already exists on the policy" } };
+  if (pg?.code === "23505" && pg.constraint === "settlements_claim_id_key") return { status: 409, body: { code: "already_settled", message: "This claim already has a settlement" } };
+  if (pg?.code === "23505" && pg.constraint === "one_renewal") return { status: 409, body: { code: "renewal_exists", message: "A renewal offer already exists for this policy" } };
   if (pg?.code === "23505") return { status: 409, body: { code: "duplicate", message: "Already exists" } };
   if (pg?.code === "23503") return { status: 400, body: { code: "bad_reference", message: "Referenced record does not exist" } };
+  if (pg?.code === "42501") return { status: 403, body: { code: "immutable", message: pg.message ?? "Not allowed" } };
   if (e instanceof SyntaxError) return { status: 400, body: { code: "invalid_json", message: "Body must be valid JSON" } };
   return { status: 500, body: { code: "internal", message: "Something went wrong" } };
 }

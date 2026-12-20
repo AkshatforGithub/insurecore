@@ -1,0 +1,946 @@
+{
+  "info": {
+    "name": "InsureCore API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Quotes, policies, endorsements, renewals, claims, evidence, assessment, appeals and settlement. Money is a decimal string with 2 dp. Errors share one shape: `{ error: { code, message, details? }, requestId }`. Every response carries `x-request-id`. Identity is the `x-demo-user` header (demo accounts)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "lossDate",
+      "value": "2026-12-15"
+    },
+    {
+      "key": "documentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Operations",
+      "item": [
+        {
+          "name": "Health and database check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Current demo user (sensitive fields masked by role)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nadia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Claim volumes, processing time, risk and anomaly indicators (no automatic decisions)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-admin"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analytics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Incident checks: duplicate payouts, missing evidence, premium mismatch, failed payouts, stalled claims, denied access",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-admin"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/integrity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "integrity"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Append-only audit trail (paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-admin"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/audit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Email/SMS sandbox outbox (own messages; admin sees all)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ben"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "This document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/openapi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "openapi"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalogue",
+      "item": [
+        {
+          "name": "Products with coverages, exclusions and the live rule's regions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "An agent's clients (admins: all policyholders); ID numbers masked",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-tomas"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rating rules",
+      "item": [
+        {
+          "name": "All rating rule versions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ingrid"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rules"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Propose a new rule version (admin); starts as draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-admin"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rules"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_code\": \"home\",\n  \"note\": \"Rebuild cost index\",\n  \"factors\": \"<copy factors from GET /api/rules and edit>\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve or reject a draft (four-eyes: not its author)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ingrid"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rules/rr-motor-2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rules",
+                "rr-motor-2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approve\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quotes",
+      "item": [
+        {
+          "name": "Quotes visible to the caller",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-tomas"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quotes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "quotes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a quote (policyholder for self, agent for a client)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-tomas"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quotes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "quotes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_code\": \"motor\",\n  \"holder_id\": \"u-ben\",\n  \"sum_insured\": \"20000\",\n  \"age\": 40,\n  \"region\": \"suburban\",\n  \"prior_claims\": 0,\n  \"addons\": [\n    \"glass\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Price without saving",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-tomas"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quotes/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "quotes",
+                "preview"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_code\": \"home\",\n  \"holder_id\": \"u-chloe\",\n  \"sum_insured\": \"400000\",\n  \"age\": 30,\n  \"region\": \"urban\",\n  \"prior_claims\": 0,\n  \"addons\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Underwriter approves or declines a referred quote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ingrid"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quotes/QTE-1005/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "quotes",
+                "QTE-1005",
+                "decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approve\",\n  \"note\": \"Clean record, accept at quoted rate\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Accept, pass identity check, pay the premium and issue the policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nadia"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quotes/QTE-1006/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "quotes",
+                "QTE-1006",
+                "accept"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"simulate\": \"ok\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Policies",
+      "item": [
+        {
+          "name": "Policies visible to the caller",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nadia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/policies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "policies"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Policy file with endorsements, claims and renewal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nadia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/policies/POL-2026-0001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "policies",
+                "POL-2026-0001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mid-term change with a pro-rata premium adjustment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nadia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/policies/POL-2026-0001/endorse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "policies",
+                "POL-2026-0001",
+                "endorse"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"sum_insured\": \"30000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Renewal offer on the current rule (opens 60 days before expiry)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nadia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/policies/POL-2026-0002/renew",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "policies",
+                "POL-2026-0002",
+                "renew"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Claims",
+      "item": [
+        {
+          "name": "Claims visible to the caller (paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            }
+          }
+        },
+        {
+          "name": "File a claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nadia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_id\": \"POL-2026-0001\",\n  \"coverage_code\": \"collision\",\n  \"loss_date\": \"{{lossDate}}\",\n  \"cause\": \"collision\",\n  \"description\": \"Reversed into a post at the supermarket.\",\n  \"amount_claimed\": \"1800\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Claim file: record, checks, evidence list, settlement, history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/CLM-2026-0008",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "CLM-2026-0008"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Record the assessed loss; payable = min(assessed, limit left) − excess",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/CLM-2026-0008/assess",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "CLM-2026-0008",
+                "assess"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"assessed_amount\": \"8000\",\n  \"note\": \"Roofer quote checked\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve or reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/CLM-2026-0008/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "CLM-2026-0008",
+                "decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 2,\n  \"decision\": \"approve\",\n  \"reason\": \"Storm damage is covered\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Appeal a rejection (once, within 30 days; goes to a different officer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ben"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/CLM-2026-0005/appeal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "CLM-2026-0005",
+                "appeal"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Repair history shows the door was fixed last year.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Evidence",
+      "item": [
+        {
+          "name": "Upload evidence (claimant or assigned officer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-ben"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/CLM-2026-0009/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "CLM-2026-0009",
+                "documents"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "doc_type",
+                  "value": "airline_report",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download a document (claimant, assigned officer, admin; every attempt logged)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nadia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "documents"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settlement",
+      "item": [
+        {
+          "name": "Pay an approved claim exactly once",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-grace"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/CLM-2026-0006/settle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "CLM-2026-0006",
+                "settle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"simulate\": \"ok\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Payment history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-grace"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/settlements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "settlements"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
